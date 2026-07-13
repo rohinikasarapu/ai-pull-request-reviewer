@@ -28,4 +28,4 @@ def unused_function():
 
 print(calculate([]))
 
-os.system("dir")    # Security issue
+os.system("dir"   # Security issue
