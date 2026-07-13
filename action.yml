@@ -1,0 +1,68 @@
+name: "PR AI Code Reviewer"
+description: "Analyzes source code in pull requests using rule-based checks and a custom-trained ML model"
+author: "AI Code Reviewer Team"
+branding:
+  icon: "shield"
+  color: "purple"
+
+inputs:
+  github-token:
+    description: "GitHub API Token for authorization (default GITHUB_TOKEN)"
+    required: true
+    default: ${{ github.token }}
+  post-comment:
+    description: "Post review comment summary on the Pull Request"
+    required: false
+    default: "true"
+  fail-on-critical:
+    description: "Fail the check if any critical issues are found"
+    required: false
+    default: "false"
+  min-score:
+    description: "Fail the check if overall score falls below this limit"
+    required: false
+    default: "0"
+
+outputs:
+  score:
+    description: "Overall code quality score (0-100)"
+    value: ${{ steps.reviewer.outputs.score }}
+  grade:
+    description: "Overall code quality grade (A-F)"
+    value: ${{ steps.reviewer.outputs.grade }}
+  total-issues:
+    description: "Total issues identified during review"
+    value: ${{ steps.reviewer.outputs.total-issues }}
+  critical-count:
+    description: "Number of critical issues detected"
+    value: ${{ steps.reviewer.outputs.critical-count }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r ${{ github.action_path }}/requirements.txt
+      shell: bash
+      
+    - name: Train ML Model
+      run: python ${{ github.action_path }}/train_model.py
+      shell: bash
+      
+    - name: Run Reviewer Action
+      id: reviewer
+      run: python ${{ github.action_path }}/ci_review_action.py
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        POST_COMMENT: ${{ inputs.post-comment }}
+        FAIL_ON_CRITICAL: ${{ inputs.fail-on-critical }}
+        MIN_SCORE: ${{ inputs.min-score }}
+        # Expose action path to python path
+        PYTHONPATH: ${{ github.action_path }}
