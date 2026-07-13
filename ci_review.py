@@ -56,6 +56,7 @@ def run_ci_review():
             with open(filename, 'r', encoding='utf-8', errors='ignore') as f:
                 content = f.read()
             res = analyze_file(content, filename)
+            res['filename'] = filename
             file_results.append(res)
             print(f" - {filename}: Score {res['score']}")
         except Exception as e:
@@ -71,44 +72,170 @@ def run_ci_review():
     print("Full report saves to review_report.md and review_report.html")
 
     # Generate concise comment markdown (limit list to 15 critical/major issues)
+        # ---------------- Generate Professional PR Comment ---------------- #
+
     comment = []
-    comment.append("## 🤖 Pull Request AI Code Review Summary")
-    comment.append(f"### Score: **{combined['score']}/100** (Grade **{combined['grade']}**)")
+
+    comment.append("# 🤖 AI Pull Request Review")
+    comment.append("")
+    comment.append("> Thank you for your contribution! This pull request has been automatically analyzed by the **AI Pull Request Reviewer**.")
+    comment.append("")
+    comment.append("The review includes **Static Analysis, Security Checks, Code Quality, Maintainability, Performance, and Best Practices**.")
+    comment.append("")
+
+    # Dashboard
+    comment.append("## 📊 Review Dashboard")
+    comment.append("")
+    comment.append(
+        f"This review analyzed **{len(file_results)}** file(s) and detected "
+        f"**{combined.get('critical_count',0)} Critical**, "
+        f"**{combined.get('major_count',0)} Major**, "
+        f"**{combined.get('minor_count',0)} Minor** issue(s)."
+    )
+    comment.append("")
+    comment.append(f"**Overall Quality Score:** `{combined['score']}/100`")
+    comment.append(f"**Grade:** **{combined['grade']}**")
+    comment.append(f"**Files Reviewed:** `{len(file_results)}`")
+    comment.append("")
+
     comment.append("| Severity | Count |")
-    comment.append("| :--- | :---: |")
-    comment.append(f"| 🔴 Critical | {combined.get('critical_count', 0)} |")
-    comment.append(f"| 🟠 Major | {combined.get('major_count', 0)} |")
-    comment.append(f"| 🟡 Minor | {combined.get('minor_count', 0)} |")
-    comment.append(f"| 🔵 Info | {combined.get('info_count', 0)} |\n")
+    comment.append("|----------|------:|")
+    comment.append(f"| 🔴 Critical | **{combined.get('critical_count',0)}** |")
+    comment.append(f"| 🟠 Major | **{combined.get('major_count',0)}** |")
+    comment.append(f"| 🟡 Minor | **{combined.get('minor_count',0)}** |")
+    comment.append(f"| 🔵 Info | **{combined.get('info_count',0)}** |")
+    comment.append("")
+    recommendations = {
+        "syntax": "Fix the syntax error and ensure the file compiles successfully.",
+        "security": "Resolve the security vulnerability before merging.",
+        "performance": "Optimize the implementation to improve runtime performance.",
+        "style": "Follow the project's coding standards and naming conventions.",
+        "complexity": "Refactor the code to reduce complexity and improve readability.",
+        "error": "Handle the error using proper exception handling.",
+    }
 
-    issues = combined.get('issues', [])
-    # Filter critical/major issues
-    priority_issues = [i for i in issues if i.get('severity', '').lower() in ('critical', 'major')]
-    
-    if priority_issues:
-        comment.append("### ⚠️ Key Findings (Top Critical & Major Issues)")
-        comment.append("| File | Line | Severity | Category | Message |")
-        comment.append("| :--- | :---: | :---: | :---: | :--- |")
-        
-        # Limit to 15
-        for issue in priority_issues[:15]:
-            filename = issue.get('file', '')
-            line = issue.get('line', 1)
-            severity = "🔴 CRIT" if issue.get('severity', '').lower() == 'critical' else " 🟠 MAJ"
-            category = issue.get('category', '')
-            msg = issue.get('message', '')
-            comment.append(f"| `{filename}` | {line} | {severity} | {category} | {msg} |")
-            
-        if len(priority_issues) > 15:
-            comment.append(f"\n*(Truncated {len(priority_issues) - 15} other critical/major findings. Download the full artifacts to view them all.)*")
+    impact_map = {
+        "syntax": "The application may fail to compile or execute.",
+        "security": "Sensitive information or application security may be compromised.",
+        "performance": "The application may consume more resources or respond slowly.",
+        "complexity": "Future maintenance and debugging become more difficult.",
+        "style": "Code readability and maintainability are reduced.",
+    }
+    issues = combined.get("issues", [])
+
+    priority = [
+        i for i in issues
+        if i.get("severity","").lower() in ("critical","major")
+    ]
+
+    if priority:
+
+        comment.append("## 🚨 High Priority Findings")
+        comment.append("")
+
+        for index, issue in enumerate(priority[:15], start=1):
+
+            severity = "🔴 Critical" if issue["severity"].lower()=="critical" else "🟠 Major"
+
+            comment.append(f"### {index}. {severity}")
+            comment.append("")
+            comment.append(f"**📄 File:** `{issue.get('file','Unknown')}`")
+            comment.append(f"**📍 Line:** {issue.get('line',1)}")
+            comment.append(f"**🏷 Category:** {issue.get('category','General')}")
+            comment.append("")
+            comment.append("**Issue**")
+            comment.append(issue.get("message","No description available"))
+            comment.append("")
+            comment.append("**Impact**")
+            category = issue.get("category", "").lower()
+            comment.append(issue.get(
+                "impact",
+                impact_map.get(
+                    category,
+                    "This issue may negatively affect code quality."
+                )
+            ))
+            comment.append("")
+            comment.append("**Recommendation**")
+            comment.append(
+                issue.get(
+                    "recommendation",
+                    recommendations.get(
+                        category,
+                        "Review and resolve this issue before merging."
+                    )
+                )
+            )
+            comment.append("")
+            comment.append("---")
+
     else:
-        comment.append("✨ **All checks passed!** No critical or major issues found in changed files.")
 
-    comment.append("\n---\n*Report generated automatically by PR AI Code Reviewer. Download runner artifacts for full code quality breakdowns.*")
+        comment.append("## ✅ Code Quality Status")
+        comment.append("")
+        comment.append("No **Critical** or **Major** issues were detected.")
+        comment.append("The submitted changes satisfy the primary quality checks.")
+        comment.append("")
 
-    with open('review_comment.md', 'w', encoding='utf-8') as f:
-        f.write('\n'.join(comment))
-    print("Concise PR comment saved to review_comment.md")
+    comment.append("## 📂 Files Reviewed")
+    comment.append("")
+
+    for file in file_results:
+        comment.append(f"- `{file['filename']}` — **{file['score']}/100**")
+
+    comment.append("")
+
+    comment.append("## 💡 Recommendations")
+    comment.append("")
+
+    if combined.get("critical_count",0):
+        comment.append("1. Resolve all **Critical** issues before merging.")
+
+    if combined.get("major_count",0):
+        comment.append("2. Address **Major** issues to improve reliability and maintainability.")
+
+    if combined.get("minor_count",0):
+        comment.append("3. Review **Minor** findings to improve readability and coding standards.")
+
+    if (
+        combined.get("critical_count",0)==0 and
+        combined.get("major_count",0)==0
+    ):
+        comment.append("✅ The pull request is in good condition. Minor improvements can be addressed later.")
+
+    comment.append("")
+
+    comment.append("## 🚀 Merge Recommendation")
+    comment.append("")
+
+    if combined["score"] >= 90:
+        comment.append("🟢 **Ready for Merge**")
+
+    elif combined["score"] >= 75:
+        comment.append("🟡 **Merge after recommended improvements**")
+
+    elif combined["score"] >= 60:
+        comment.append("🟠 **Changes Required before Merge**")
+
+    else:
+        comment.append("🔴 **Merge is NOT recommended until all critical issues are resolved.**")
+
+    comment.append("")
+    comment.append("---")
+    comment.append("## 📎 Generated Reports")
+    comment.append("")
+    comment.append("- 📄 review_report.md")
+    comment.append("- 🌐 review_report.html")
+    comment.append("")
+    comment.append("---")
+    comment.append("🤖 **AI Pull Request Reviewer**")
+    comment.append("")
+    comment.append("*Generated automatically using Static Analysis, Rule Engine, Security Scanner, Maintainability Metrics, Performance Analysis, and AI-assisted Code Quality Assessment.*")
+
+    with open("review_comment.md","w",encoding="utf-8") as f:
+        f.write("\n".join(comment))
+
+    print("Professional PR review comment generated successfully.")
 
 if __name__ == '__main__':
     run_ci_review()
