@@ -2,25 +2,29 @@ name: PR Code Reviewer
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types:
+      - opened
+      - synchronize
+      - reopened
 
 jobs:
   code-review:
     runs-on: ubuntu-latest
+
     permissions:
       contents: read
       pull-requests: write
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # fetch all history for git diff to work
+          fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: "3.10"
 
       - name: Install dependencies
         run: |
@@ -28,36 +32,43 @@ jobs:
           pip install -r requirements.txt
 
       - name: Train ML Model
-        run: python train_model.py
+        run: |
+          python train_model.py
 
       - name: Run CI Reviewer
-        run: python ci_review.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python ci_review.py
 
       - name: Post Comment on PR
-        uses: actions/github-script@v6
         if: always()
+        uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const fs = require('fs');
+
             if (fs.existsSync('review_comment.md')) {
               const body = fs.readFileSync('review_comment.md', 'utf8');
-              
-              // Post the comment to the active pull request
-              github.rest.issues.createComment({
-                issue_number: context.issue.number,
+
+              await github.rest.issues.createComment({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
+                issue_number: context.issue.number,
                 body: body
               });
+            } else {
+              console.log("review_comment.md not found");
             }
 
       - name: Upload Review Artifacts
-        uses: actions/upload-artifact@v3
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: code-review-reports
           path: |
             review_report.md
             review_report.html
+            review_comment.md
+          if-no-files-found: warn
