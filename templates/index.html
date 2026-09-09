@@ -3,195 +3,352 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pull Request AI Code Reviewer</title>
+    <title>PR AI Reviewer - Automated Code Review</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <div class="header-logo">
-                <span class="logo-icon">🚀</span>
-                <h1>PR AI Reviewer</h1>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <svg class="navbar-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/>
+                </svg>
+                <span class="navbar-text">PR AI Reviewer</span>
             </div>
-            <p class="subtitle">Deterministic rule-based and ML-powered automated source code quality gate</p>
-        </header>
+            <div class="navbar-menu">
+                <a href="#dashboard" class="navbar-link">Dashboard</a>
+                <a href="#code-review" class="navbar-link active">Review</a>
+                <a href="#reports" class="navbar-link">Reports</a>
+                <a href="#github" class="navbar-link">GitHub</a>
+            </div>
+            <div class="navbar-right">
+                <a href="#" class="navbar-link-secondary">Docs</a>
+                <div class="navbar-user">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </nav>
 
-        <main>
-            <!-- Input Tabs Card -->
-            <div class="card tab-container">
-                <div class="tabs">
-                    <button class="tab-btn active" data-tab="paste-tab">
-                        <span class="tab-icon">📝</span> Paste Code
+    <!-- Main Container -->
+    <div class="main-wrapper">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    Analysis Engine Online
+                </div>
+                <h1 class="hero-title">Automated Code Review, Powered by AI</h1>
+                <p class="hero-subtitle">Analyze source code, detect quality issues, and get actionable recommendations before merging.</p>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Start a Code Review Card -->
+            <div class="card input-card">
+                <div class="card-header">
+                    <h2>Start a Code Review</h2>
+                    <p>Submit source code, upload project files, or connect a GitHub repository.</p>
+                </div>
+
+                <!-- Input Method Tabs -->
+                <div class="input-tabs">
+                    <button class="input-tab-btn active" data-tab="paste-tab">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                        Paste Code
                     </button>
-                    <button class="tab-btn" data-tab="files-tab">
-                        <span class="tab-icon">📁</span> Upload Files
+                    <button class="input-tab-btn" data-tab="files-tab">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                            <polyline points="13 2 13 9 20 9"></polyline>
+                        </svg>
+                        Upload Files
                     </button>
-                    <button class="tab-btn" data-tab="zip-tab">
-                        <span class="tab-icon">📦</span> Upload ZIP
+                    <button class="input-tab-btn" data-tab="zip-tab">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9l6-7 6 7M3 11v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V11"></path>
+                            <path d="M9 18v-8M15 18v-8M9 14h6"></path>
+                        </svg>
+                        Upload ZIP
                     </button>
-                    <button class="tab-btn" data-tab="github-tab">
-                        <span class="tab-icon">🐙</span> GitHub Repo/PR
+                    <button class="input-tab-btn" data-tab="github-tab">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                        GitHub
                     </button>
                 </div>
 
-                <div class="tab-content active" id="paste-tab">
-                    <div class="form-group">
-                        <label for="filename-input">Filename (with extension to detect language)</label>
-                        <input type="text" id="filename-input" placeholder="e.g. app.py, server.js, UserService.java" value="app.py">
+                <!-- Paste Code Tab -->
+                <div class="input-tab-content active" id="paste-tab">
+                    <div class="input-layout">
+                        <div class="input-column">
+                            <div class="form-group">
+                                <label for="filename-input">Filename</label>
+                                <input type="text" id="filename-input" class="filename-input" placeholder="app.py" value="app.py">
+                            </div>
+                        </div>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group full-width">
                         <label for="code-textarea">Source Code</label>
-                        <textarea id="code-textarea" placeholder="Paste your source code here... (Ctrl+Enter to analyze)"></textarea>
+                        <textarea id="code-textarea" class="code-editor" placeholder="Paste your source code here..."></textarea>
+                        <div class="editor-hint">Supported languages: Python, Java, JavaScript, TypeScript, C, C++, Go, Ruby, PHP, and more</div>
                     </div>
-                    <button id="analyze-paste-btn" class="btn primary-btn">Analyze pasted code</button>
+                    <button id="analyze-paste-btn" class="btn btn-primary btn-large">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/></svg>
+                        Analyze Code
+                    </button>
                 </div>
 
-                <div class="tab-content" id="files-tab">
-                    <div class="dropzone" id="files-dropzone">
-                        <span class="dropzone-icon">📤</span>
-                        <p>Drag and drop multiple code files here or <span class="browse-link">browse</span></p>
+                <!-- Upload Files Tab -->
+                <div class="input-tab-content" id="files-tab">
+                    <div class="dropzone-container" id="files-dropzone">
+                        <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p class="dropzone-text">Drag and drop files here<br><span>or click to browse</span></p>
                         <input type="file" id="files-input" multiple style="display: none;">
-                        <span class="file-limits">Supported extensions: .py, .js, .jsx, .ts, .tsx, .java, .c, .cpp, .h</span>
+                        <button class="btn btn-secondary btn-sm">Choose Files</button>
                     </div>
                     <div class="file-list-container" id="files-list-container" style="display: none;">
-                        <h4>Selected Files:</h4>
+                        <h4>Selected Files</h4>
                         <ul class="file-list" id="files-list"></ul>
                     </div>
-                    <button id="analyze-files-btn" class="btn primary-btn" disabled>Analyze uploaded files</button>
+                    <button id="analyze-files-btn" class="btn btn-primary btn-large" disabled>Analyze Files</button>
                 </div>
 
-                <div class="tab-content" id="zip-tab">
-                    <div class="dropzone" id="zip-dropzone">
-                        <span class="dropzone-icon">🗜️</span>
-                        <p>Drag and drop a project ZIP archive here or <span class="browse-link">browse</span></p>
+                <!-- Upload ZIP Tab -->
+                <div class="input-tab-content" id="zip-tab">
+                    <div class="dropzone-container" id="zip-dropzone">
+                        <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p class="dropzone-text">Drag and drop ZIP file here<br><span>or click to browse</span></p>
                         <input type="file" id="zip-input" accept=".zip" style="display: none;">
-                        <span class="file-limits">Maximum size: 50MB</span>
+                        <button class="btn btn-secondary btn-sm">Choose ZIP</button>
                     </div>
                     <div class="file-list-container" id="zip-list-container" style="display: none;">
-                        <h4>Selected Archive:</h4>
+                        <h4>Selected Archive</h4>
                         <ul class="file-list" id="zip-list"></ul>
                     </div>
-                    <button id="analyze-zip-btn" class="btn primary-btn" disabled>Analyze ZIP archive</button>
+                    <button id="analyze-zip-btn" class="btn btn-primary btn-large" disabled>Analyze Archive</button>
                 </div>
 
-                <div class="tab-content" id="github-tab">
-                    <div class="form-group">
-                        <label for="repo-url-input">GitHub Repository URL</label>
-                        <input type="text" id="repo-url-input" placeholder="e.g. https://github.com/octocat/Spoon-Knife">
-                    </div>
-                    <div class="form-grid">
+                <!-- GitHub Tab -->
+                <div class="input-tab-content" id="github-tab">
+                    <div class="github-form">
                         <div class="form-group">
-                            <label for="branch-input">Branch (for full repository scan)</label>
-                            <input type="text" id="branch-input" placeholder="e.g. main, dev" value="main">
+                            <label for="repo-url-input">GitHub Repository URL</label>
+                            <input type="text" id="repo-url-input" placeholder="https://github.com/owner/repo">
                         </div>
-                        <div class="form-group">
-                            <label for="pr-number-input">Pull Request Number (optional)</label>
-                            <input type="number" id="pr-number-input" placeholder="e.g. 42 (runs PR diff analysis)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="branch-input">Branch (full scan)</label>
+                                <input type="text" id="branch-input" placeholder="main" value="main">
+                            </div>
+                            <div class="form-group">
+                                <label for="pr-number-input">PR Number (optional)</label>
+                                <input type="number" id="pr-number-input" placeholder="42">
+                            </div>
+                        </div>
+                        <div class="github-note">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6h1.5V7zm0 8H11v1.5h1.5V15z"/>
+                            </svg>
+                            Leave PR Number empty to analyze the entire repository on the selected branch.
                         </div>
                     </div>
-                    <button id="analyze-github-btn" class="btn primary-btn">Analyze GitHub source</button>
+                    <button id="analyze-github-btn" class="btn btn-primary btn-large">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                        Analyze Repository
+                    </button>
                 </div>
             </div>
 
             <!-- Loading Indicator -->
             <div class="loading-container" id="loading-container" style="display: none;">
-                <div class="spinner"></div>
-                <p id="loading-text">Analyzing codebase, extracting features...</p>
+                <div class="loading-content">
+                    <div class="loading-spinner"></div>
+                    <h3>Analyzing Project</h3>
+                    <div class="progress-items">
+                        <div class="progress-item">
+                            <svg class="progress-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span>Validating input</span>
+                        </div>
+                        <div class="progress-item">
+                            <svg class="progress-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span>Scanning files</span>
+                        </div>
+                        <div class="progress-item">
+                            <svg class="progress-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span>Detecting languages</span>
+                        </div>
+                        <div class="progress-item active">
+                            <svg class="progress-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                            </svg>
+                            <span>Running analysis</span>
+                        </div>
+                        <div class="progress-item">
+                            <svg class="progress-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="1"></circle>
+                            </svg>
+                            <span>Generating report</span>
+                        </div>
+                    </div>
+                    <p id="loading-text" class="loading-text">Please wait...</p>
+                </div>
             </div>
 
             <!-- Error Box -->
-            <div class="error-box" id="error-box" style="display: none;">
-                <span class="error-icon">⚠️</span>
-                <p id="error-text">An error occurred during analysis.</p>
+            <div class="alert alert-error" id="error-box" style="display: none;">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+                <div>
+                    <p class="alert-title">Analysis Failed</p>
+                    <p id="error-text">An error occurred during analysis.</p>
+                </div>
             </div>
 
             <!-- Results Section -->
             <div class="results-container" id="results-container" style="display: none;">
+                <!-- Results Header -->
                 <div class="results-header">
-                    <h2>Review Results Summary</h2>
-                    <span class="results-badge">Review Complete</span>
+                    <div>
+                        <h2>Code Review Results</h2>
+                        <p>Analysis completed successfully</p>
+                    </div>
+                    <div class="result-status-badge">✓ Complete</div>
                 </div>
 
-                <!-- Dashboard Grid -->
-                <div class="dashboard-grid">
-                    <!-- Score & Grade Card -->
+                <!-- Score & Metrics Dashboard -->
+                <div class="metrics-dashboard">
+                    <!-- Overall Score Card -->
                     <div class="card score-card">
-                        <h3>Quality Grade</h3>
-                        <div class="score-circle-wrapper">
+                        <div class="score-display">
                             <div class="score-circle" id="score-circle">
                                 <span id="score-value">--</span>
+                                <span class="score-max">/100</span>
                             </div>
                         </div>
-                        <div class="grade-badge" id="grade-badge">--</div>
+                        <div class="score-info">
+                            <h3 id="grade-badge">--</h3>
+                            <p>Code Quality Grade</p>
+                        </div>
                     </div>
 
-                    <!-- Issues counts Summary -->
-                    <div class="card issues-card">
-                        <h3>Findings Count</h3>
-                        <p class="summary-desc">Detailed descriptions and line references are bundled in report downloads.</p>
-                        <div class="severity-grid">
-                            <div class="sev-box crit">
-                                <span class="sev-count" id="crit-count">0</span>
-                                <span class="sev-lbl">Critical</span>
-                            </div>
-                            <div class="sev-box maj">
-                                <span class="sev-count" id="maj-count">0</span>
-                                <span class="sev-lbl">Major</span>
-                            </div>
-                            <div class="sev-box min">
-                                <span class="sev-count" id="min-count">0</span>
-                                <span class="sev-lbl">Minor</span>
-                            </div>
-                            <div class="sev-box inf">
-                                <span class="sev-count" id="inf-count">0</span>
-                                <span class="sev-lbl">Info</span>
-                            </div>
+                    <!-- Issues Metrics Cards -->
+                    <div class="card metric-card">
+                        <div class="metric-badge critical">
+                            <span id="crit-count">0</span>
                         </div>
+                        <p>Critical</p>
+                    </div>
+                    <div class="card metric-card">
+                        <div class="metric-badge high">
+                            <span id="maj-count">0</span>
+                        </div>
+                        <p>High</p>
+                    </div>
+                    <div class="card metric-card">
+                        <div class="metric-badge medium">
+                            <span id="min-count">0</span>
+                        </div>
+                        <p>Medium</p>
+                    </div>
+                    <div class="card metric-card">
+                        <div class="metric-badge low">
+                            <span id="inf-count">0</span>
+                        </div>
+                        <p>Low</p>
                     </div>
                 </div>
 
-                <!-- File Breakdown List (Multiple files) -->
-                <div class="card breakdown-card" id="breakdown-card" style="display: none;">
-                    <h3>File Quality Breakdown</h3>
-                    <div class="table-wrapper">
-                        <table>
+                <!-- File Breakdown (if multiple files) -->
+                <div class="card" id="breakdown-card" style="display: none;">
+                    <div class="card-header">
+                        <h3>File Quality Breakdown</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="results-table">
                             <thead>
                                 <tr>
-                                    <th>File Path</th>
+                                    <th>File</th>
                                     <th>Score</th>
                                     <th>Grade</th>
                                     <th>Critical</th>
-                                    <th>Major</th>
-                                    <th>Minor</th>
-                                    <th>Info</th>
+                                    <th>High</th>
+                                    <th>Medium</th>
+                                    <th>Low</th>
                                     <th>Total</th>
                                 </tr>
                             </thead>
                             <tbody id="breakdown-tbody">
-                                <!-- Loaded dynamically -->
+                                <!-- Dynamically loaded -->
                             </tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Report Downloads Area -->
-                <div class="card downloads-card">
-                    <h3>Download Detailed Reports</h3>
-                    <p class="download-desc">The dashboard page omits the individual finding listings. Download a full, detailed report containing exact file paths, line references, code vulnerabilities, and refactoring recommendations.</p>
-                    <div class="download-grid">
-                        <button class="download-btn md-btn" id="download-md-btn">
-                            <span class="btn-icon">📝</span> Download Markdown Report
+                <!-- Report Downloads -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Download Detailed Report</h3>
+                        <p>Get a comprehensive analysis with exact file locations, line references, and recommendations.</p>
+                    </div>
+                    <div class="report-buttons">
+                        <button class="btn btn-report btn-report-md" id="download-md-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                                <polyline points="13 2 13 9 20 9"></polyline>
+                            </svg>
+                            Markdown
                         </button>
-                        <button class="download-btn html-btn" id="download-html-btn">
-                            <span class="btn-icon">🌐</span> Download Interactive HTML
+                        <button class="btn btn-report btn-report-html" id="download-html-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                                <polyline points="13 2 13 9 20 9"></polyline>
+                            </svg>
+                            HTML
                         </button>
-                        <button class="download-btn json-btn" id="download-json-btn">
-                            <span class="btn-icon">⚙️</span> Download Raw JSON Report
+                        <button class="btn btn-report btn-report-json" id="download-json-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                                <polyline points="13 2 13 9 20 9"></polyline>
+                            </svg>
+                            JSON
                         </button>
                     </div>
+                </div>
+
+                <!-- New Review Button -->
+                <div class="bottom-action">
+                    <button class="btn btn-secondary" id="new-review-btn">Start New Review</button>
                 </div>
             </div>
         </main>

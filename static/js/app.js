@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Tab Switch Logic
 function initTabs() {
-    const tabButtons = document.querySelectorAll('.tab-btn');
-    const tabContents = document.querySelectorAll('.tab-content');
+    const tabButtons = document.querySelectorAll('.input-tab-btn');
+    const tabContents = document.querySelectorAll('.input-tab-content');
 
     tabButtons.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -83,7 +83,7 @@ function initDragAndDrop() {
     zipDropzone.addEventListener('drop', (e) => {
         if (e.dataTransfer.files.length > 0) {
             const file = e.dataTransfer.files[0];
-            if (file.name.toLowerCase().endswith('.zip')) {
+            if (file.name.toLowerCase().endsWith('.zip')) {
                 selectedZipFile = file;
                 showFileList('zip');
             } else {
@@ -114,6 +114,12 @@ function initEventListeners() {
     document.getElementById('download-md-btn').addEventListener('click', () => downloadReport('markdown'));
     document.getElementById('download-html-btn').addEventListener('click', () => downloadReport('html'));
     document.getElementById('download-json-btn').addEventListener('click', () => downloadReport('json'));
+
+    // New review button
+    const newReviewBtn = document.getElementById('new-review-btn');
+    if (newReviewBtn) {
+        newReviewBtn.addEventListener('click', startNewReview);
+    }
 }
 
 // Show selected files in UI list
@@ -138,7 +144,7 @@ function showFileList(type) {
             const item = document.createElement('li');
             item.className = 'file-item';
             item.innerHTML = `
-                <span>📄 ${file.name} <span style="color: var(--text-muted)">(${formatSize(file.size)})</span></span>
+                <span>📄 ${file.name} <span style="color: var(--text-secondary)">(${formatSize(file.size)})</span></span>
                 <span class="remove-file" onclick="removeFile('files', ${index})">&times;</span>
             `;
             list.appendChild(item);
@@ -156,7 +162,7 @@ function showFileList(type) {
         const item = document.createElement('li');
         item.className = 'file-item';
         item.innerHTML = `
-            <span>🗜️ ${selectedZipFile.name} <span style="color: var(--text-muted)">(${formatSize(selectedZipFile.size)})</span></span>
+            <span>🗜️ ${selectedZipFile.name} <span style="color: var(--text-secondary)">(${formatSize(selectedZipFile.size)})</span></span>
             <span class="remove-file" onclick="removeFile('zip')">&times;</span>
         `;
         list.appendChild(item);
@@ -414,12 +420,12 @@ function renderResults(data) {
 // Helper colors for grades
 function getGradeColor(grade) {
     switch (grade) {
-        case 'A': return '#4caf50'; // Green
+        case 'A': return '#22C55E'; // Green
         case 'B': return '#8bc34a'; // Light Green
-        case 'C': return '#ffc107'; // Amber
-        case 'D': return '#ff9800'; // Orange
-        case 'F': return '#f44336'; // Red
-        default: return '#667eea';
+        case 'C': return '#EAB308'; // Amber
+        case 'D': return '#F97316'; // Orange
+        case 'F': return '#EF4444'; // Red
+        default: return '#6366F1';
     }
 }
 
@@ -447,6 +453,34 @@ function hideError() {
 
 function hideResults() {
     document.getElementById('results-container').style.display = 'none';
+}
+
+function startNewReview() {
+    // Clear all inputs and state
+    document.getElementById('code-textarea').value = '';
+    document.getElementById('filename-input').value = 'app.py';
+    document.getElementById('repo-url-input').value = '';
+    document.getElementById('pr-number-input').value = '';
+    
+    selectedFiles = [];
+    selectedZipFile = null;
+    lastAnalysisResults = null;
+    lastPrInfo = null;
+    
+    // Hide results
+    hideResults();
+    hideError();
+    hideLoading();
+    
+    // Reset file lists
+    showFileList('files');
+    showFileList('zip');
+    
+    // Switch to first tab
+    document.querySelectorAll('.input-tab-btn')[0].click();
+    
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function formatSize(bytes) {
